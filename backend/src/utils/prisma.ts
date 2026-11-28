@@ -191,6 +191,9 @@ const models = {
   aiQualityInspection: new InMemoryModel('aiQualityInspection'),
   energyReading: new InMemoryModel('energyReading'),
   energyAnomaly: new InMemoryModel('energyAnomaly'),
+  warehouseZone: new InMemoryModel('warehouseZone'),
+  warehouseLocation: new InMemoryModel('warehouseLocation'),
+  warehouseProductMeta: new InMemoryModel('warehouseProductMeta'),
 };
 
 function attachIncludes(modelName: string, item: ModelRecord, include: Record<string, any>): void {

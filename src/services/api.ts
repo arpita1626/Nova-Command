@@ -28,6 +28,8 @@ import {
   AiQualityRecord,
   EnergyDashboardData,
   EnergySimulationResult,
+  WarehouseDashboardData,
+  WarehouseSimulationResult,
 } from '../types';
 
 const API_BASE_URL =
@@ -457,6 +459,89 @@ export const ApiService = {
 
   askEnergyAssistant: (question: string) =>
     request<{ answer: string; model: string; timestamp: string }>('/api/energy/assistant', {
+      method: 'POST',
+      body: JSON.stringify({ question }),
+    }),
+
+  // AI Warehouse Intelligence
+  getWarehouseDashboard: () =>
+    request<WarehouseDashboardData>('/api/warehouse/dashboard'),
+
+  createWarehouseProduct: (payload: {
+    id?: string;
+    name: string;
+    category: 'raw_material' | 'component' | 'spare_part';
+    unit?: string;
+    currentStock: number;
+    minStockLevel: number;
+    unitCostInr: number;
+    locationId: string;
+    dimensionsCm?: string;
+    unitWeightKg?: number;
+    dailyDemand?: number;
+    description?: string;
+  }) =>
+    request<{ id: string }>('/api/warehouse/inventory', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateWarehouseProduct: (
+    id: string,
+    payload: Partial<{
+      name: string;
+      category: 'raw_material' | 'component' | 'spare_part';
+      currentStock: number;
+      minStockLevel: number;
+      unitCostInr: number;
+      locationId: string;
+      dimensionsCm: string;
+      unitWeightKg: number;
+      dailyDemand: number;
+      description: string;
+    }>
+  ) =>
+    request<{ id: string }>(`/api/warehouse/inventory/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteWarehouseProduct: (id: string) =>
+    request<{ deletedId: string }>(`/api/warehouse/inventory/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  relocateWarehouseProduct: (id: string, locationId: string) =>
+    request<{ id: string }>(`/api/warehouse/inventory/${encodeURIComponent(id)}/relocate`, {
+      method: 'POST',
+      body: JSON.stringify({ locationId }),
+    }),
+
+  importWarehouseRows: (rows: Record<string, unknown>[]) =>
+    request<{
+      importedCount: number;
+      updatedCount: number;
+      skippedCount: number;
+      errors: string[];
+    }>('/api/warehouse/inventory/import', {
+      method: 'POST',
+      body: JSON.stringify({ rows }),
+    }),
+
+  simulateWarehouseWhatIf: (payload: {
+    demandSurgePct?: number;
+    capacityReductionPct?: number;
+    incomingArrivalUnits?: number;
+    applyOptimalPlacement?: boolean;
+    orderVolumeDeltaPct?: number;
+  }) =>
+    request<WarehouseSimulationResult>('/api/warehouse/simulate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  askWarehouseAssistant: (question: string) =>
+    request<{ answer: string; model: string; timestamp: string }>('/api/warehouse/assistant', {
       method: 'POST',
       body: JSON.stringify({ question }),
     }),

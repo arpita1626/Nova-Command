@@ -27,6 +27,9 @@ export async function seedDatabase() {
   await prisma.aiQualityInspection.deleteMany();
   await prisma.energyReading.deleteMany();
   await prisma.energyAnomaly.deleteMany();
+  await prisma.warehouseProductMeta.deleteMany();
+  await prisma.warehouseLocation.deleteMany();
+  await prisma.warehouseZone.deleteMany();
   await prisma.systemState.deleteMany();
 
   // 1. Employees
@@ -704,6 +707,39 @@ export async function seedDatabase() {
       stockoutRisk: 'low',
       storageLocation: 'Mechanical Spares Drawer M-03',
       description: 'Reinforced polyurethane synchronous drive belt for auxiliary spindle gearbox.',
+    },
+    {
+      id: 'MAT-034',
+      name: 'Stainless Steel 316L Forged Flange Blank 240mm',
+      category: 'raw_material',
+      unit: 'units',
+      onHand: 36,
+      reserved: 18,
+      available: 18,
+      reorderPoint: 25,
+      leadTimeDays: 9,
+      unitCostUsd: 62,
+      daysOfCover: 5.5,
+      stockoutRisk: 'high',
+      storageLocation: 'Reserve Overflow Rack D-02',
+      description: 'Corrosion-resistant 316L forged blanks for Schuler M-003 flange stamping line.',
+    },
+    {
+      id: 'SP-125',
+      name: 'Heidenhain Linear Glass Scale Encoder 1200mm',
+      category: 'spare_part',
+      unit: 'units',
+      onHand: 3,
+      reserved: 0,
+      available: 3,
+      reorderPoint: 1,
+      leadTimeDays: 16,
+      unitCostUsd: 2100,
+      daysOfCover: 45,
+      stockoutRisk: 'low',
+      storageLocation: 'Electrical Spares Drawer E-05',
+      relatedMachineId: 'M-001',
+      description: 'Ultra-precision closed-loop axis feedback scale for 5-axis CNC table.',
     },
   ];
 
@@ -1797,6 +1833,112 @@ export async function seedDatabase() {
         },
       });
     }
+  }
+
+  // 15C. AI Warehouse Intelligence — Zones, Rack/Bin Layout & SKU Logistics Metadata (Demo Layout + Live Inventory Link)
+  const warehouseZonesData = [
+    {
+      id: 'ZONE-A',
+      name: 'Zone A · Fast-Pick & Line Dispatch Bay',
+      section: 'North Dock Wing',
+      zoneType: 'fast_pick',
+      distanceFromDockM: 12,
+      maxWeightKgPerSlot: 600,
+      allowedCategories: JSON.stringify(['component', 'raw_material', 'spare_part']),
+      restricted: false,
+      description: 'High-accessibility ergonomic pick aisles adjacent to Line 1 & Shipping Dock.',
+    },
+    {
+      id: 'ZONE-B',
+      name: 'Zone B · Precision Tooling & Spares Vault',
+      section: 'Central Controlled Crib',
+      zoneType: 'climate_toolroom',
+      distanceFromDockM: 28,
+      maxWeightKgPerSlot: 250,
+      allowedCategories: JSON.stringify(['spare_part', 'component']),
+      restricted: false,
+      description: 'ESD-safe, humidity-controlled storage for bearings, encoders, and CNC tooling.',
+    },
+    {
+      id: 'ZONE-C',
+      name: 'Zone C · Heavy Alloy & Crane Bulk Bay',
+      section: 'East Heavy Floor',
+      zoneType: 'heavy_bulk',
+      distanceFromDockM: 44,
+      maxWeightKgPerSlot: 2500,
+      allowedCategories: JSON.stringify(['raw_material']),
+      restricted: false,
+      description: 'Overhead gantry-crane bays rated for heavy titanium and nickel superalloy billets.',
+    },
+    {
+      id: 'ZONE-D',
+      name: 'Zone D · Reserve & Quarantine Isolation',
+      section: 'South Reserve Wing',
+      zoneType: 'reserve_quarantine',
+      distanceFromDockM: 64,
+      maxWeightKgPerSlot: 800,
+      allowedCategories: JSON.stringify(['component', 'spare_part', 'raw_material']),
+      restricted: false,
+      description: 'Overflow reserve racks and locked QA/Hazmat quarantine compartments.',
+    },
+  ];
+
+  for (const z of warehouseZonesData) {
+    await prisma.warehouseZone.create({ data: z });
+  }
+
+  const warehouseLocationsData = [
+    // ZONE A (Fast Pick)
+    { id: 'LOC-A11', label: 'Fast-Pick Slot A-11', zoneId: 'ZONE-A', rack: 'Rack A-1', row: 1, col: 1, maxCapacityUnits: 120, maxWeightKg: 500, distanceMeters: 10, allowedCategories: JSON.stringify(['component', 'raw_material']), restricted: false, notes: 'Prime golden-zone pick face near Line 1.' },
+    { id: 'LOC-A12', label: 'Raw Stock Rack A-12', zoneId: 'ZONE-A', rack: 'Rack A-1', row: 1, col: 2, maxCapacityUnits: 500, maxWeightKg: 600, distanceMeters: 14, allowedCategories: JSON.stringify(['raw_material', 'component']), restricted: false, notes: 'High-throughput bar & billet staging rack (84% load).' },
+    { id: 'LOC-A13', label: 'Fast-Pick Slot A-13', zoneId: 'ZONE-A', rack: 'Rack A-1', row: 1, col: 3, maxCapacityUnits: 100, maxWeightKg: 400, distanceMeters: 16, allowedCategories: JSON.stringify(['component', 'spare_part']), restricted: false, notes: 'Available fast-pick bin for high-turnover tooling.' },
+    { id: 'LOC-A21', label: 'Dispatch Buffer A-21', zoneId: 'ZONE-A', rack: 'Rack A-2', row: 2, col: 1, maxCapacityUnits: 80, maxWeightKg: 450, distanceMeters: 18, allowedCategories: JSON.stringify(['component', 'raw_material']), restricted: false, notes: 'Open staging bay for Line 2 stamping blanks.' },
+    { id: 'LOC-A22', label: 'Dispatch Buffer A-22', zoneId: 'ZONE-A', rack: 'Rack A-2', row: 2, col: 2, maxCapacityUnits: 90, maxWeightKg: 450, distanceMeters: 20, allowedCategories: JSON.stringify(['component', 'spare_part']), restricted: false, notes: 'Available ergonomic shelf.' },
+
+    // ZONE B (Precision Toolroom Vault)
+    { id: 'LOC-B02', label: 'Secure Toolroom Cage B-02', zoneId: 'ZONE-B', rack: 'Rack B-0', row: 1, col: 1, maxCapacityUnits: 12, maxWeightKg: 200, distanceMeters: 26, allowedCategories: JSON.stringify(['spare_part']), restricted: false, notes: 'Locked spindle bearing & precision gauge crib.' },
+    { id: 'LOC-ATC1', label: 'Automatic Tool Dispenser ATC-1', zoneId: 'ZONE-B', rack: 'Rack B-0', row: 1, col: 2, maxCapacityUnits: 55, maxWeightKg: 180, distanceMeters: 24, allowedCategories: JSON.stringify(['component', 'spare_part']), restricted: false, notes: 'Automated CNC carbide carousel (87% capacity).' },
+    { id: 'LOC-B03', label: 'Mechanical Spares Drawer M-03', zoneId: 'ZONE-B', rack: 'Rack B-0', row: 1, col: 3, maxCapacityUnits: 30, maxWeightKg: 150, distanceMeters: 29, allowedCategories: JSON.stringify(['spare_part']), restricted: false, notes: 'Belts, seals, and mechanical drive spares.' },
+    { id: 'LOC-B11', label: 'Precision Vault B-11', zoneId: 'ZONE-B', rack: 'Rack B-1', row: 2, col: 1, maxCapacityUnits: 40, maxWeightKg: 220, distanceMeters: 31, allowedCategories: JSON.stringify(['spare_part', 'component']), restricted: false, notes: 'Available climate-controlled bin.' },
+
+    // ZONE C (Heavy Crane Bay)
+    { id: 'LOC-C01', label: 'High-Temp Alloy Bay C-01', zoneId: 'ZONE-C', rack: 'Rack C-0', row: 1, col: 1, maxCapacityUnits: 750, maxWeightKg: 2500, distanceMeters: 42, allowedCategories: JSON.stringify(['raw_material']), restricted: false, notes: 'Gantry crane bay for Inconel & Titanium stock (87% occupied).' },
+    { id: 'LOC-C02', label: 'Heavy Billet Bay C-02', zoneId: 'ZONE-C', rack: 'Rack C-0', row: 1, col: 2, maxCapacityUnits: 800, maxWeightKg: 2500, distanceMeters: 46, allowedCategories: JSON.stringify(['raw_material']), restricted: false, notes: 'Available heavy floor slot.' },
+    { id: 'LOC-C11', label: 'Sheet & Plate Floor C-11', zoneId: 'ZONE-C', rack: 'Rack C-1', row: 2, col: 1, maxCapacityUnits: 600, maxWeightKg: 2000, distanceMeters: 49, allowedCategories: JSON.stringify(['raw_material']), restricted: false, notes: 'Available heavy pallet floor position.' },
+
+    // ZONE D (Reserve & Restricted)
+    { id: 'LOC-H02', label: 'Hydraulics Rack H-02', zoneId: 'ZONE-D', rack: 'Rack D-0', row: 1, col: 1, maxCapacityUnits: 25, maxWeightKg: 500, distanceMeters: 58, allowedCategories: JSON.stringify(['component', 'spare_part']), restricted: false, notes: 'Servo valves & hydraulic actuators (high travel distance).' },
+    { id: 'LOC-H08', label: 'Hydraulics Rack H-08', zoneId: 'ZONE-D', rack: 'Rack D-0', row: 1, col: 2, maxCapacityUnits: 20, maxWeightKg: 400, distanceMeters: 60, allowedCategories: JSON.stringify(['spare_part', 'component']), restricted: false, notes: 'Coolant union seal & hose spares.' },
+    { id: 'LOC-D02', label: 'Reserve Overflow Rack D-02', zoneId: 'ZONE-D', rack: 'Rack D-0', row: 1, col: 3, maxCapacityUnits: 45, maxWeightKg: 700, distanceMeters: 66, allowedCategories: JSON.stringify(['raw_material', 'component']), restricted: false, notes: 'Distant overflow bay causing long forklift picks (80% full).' },
+    { id: 'LOC-E05', label: 'Electrical Spares Drawer E-05', zoneId: 'ZONE-D', rack: 'Rack E-0', row: 2, col: 1, maxCapacityUnits: 20, maxWeightKg: 120, distanceMeters: 62, allowedCategories: JSON.stringify(['spare_part']), restricted: false, notes: 'Encoders & sensitive optical electronics.' },
+    { id: 'LOC-D09', label: 'QA Quarantine Cage Q-01', zoneId: 'ZONE-D', rack: 'Rack E-0', row: 2, col: 2, maxCapacityUnits: 50, maxWeightKg: 500, distanceMeters: 70, allowedCategories: JSON.stringify(['component']), restricted: true, restrictionReason: 'Locked QA Hold / Non-Conforming Quarantine', notes: 'Restricted: No routine inventory slotting permitted.' },
+    { id: 'LOC-D10', label: 'Hazmat Coolant Vault X-01', zoneId: 'ZONE-D', rack: 'Rack E-0', row: 2, col: 3, maxCapacityUnits: 40, maxWeightKg: 600, distanceMeters: 74, allowedCategories: JSON.stringify(['raw_material']), restricted: true, restrictionReason: 'Restricted Hazmat / Flammable Containment Only', notes: 'Restricted: Incompatible with metallic stock or electronics.' },
+  ];
+
+  for (const loc of warehouseLocationsData) {
+    await prisma.warehouseLocation.create({ data: loc });
+  }
+
+  const warehouseMetaData = [
+    { itemId: 'SP-104', locationId: 'LOC-B02', dimensionsCm: '28 x 28 x 12 cm', unitVolumeM3: 0.009, unitWeightKg: 4.2, pickFrequencyPerDay: 1.4, dailyDemandUnits: 0.3, unitCostInr: 121800, isDemoMetadata: true },
+    { itemId: 'MAT-021', locationId: 'LOC-A12', dimensionsCm: '180 x 18 x 18 cm', unitVolumeM3: 0.058, unitWeightKg: 1.0, pickFrequencyPerDay: 9.2, dailyDemandUnits: 24.5, unitCostInr: 7140, isDemoMetadata: true },
+    { itemId: 'SP-108', locationId: 'LOC-E05', dimensionsCm: '32 x 32 x 8 cm', unitVolumeM3: 0.008, unitWeightKg: 2.1, pickFrequencyPerDay: 0.4, dailyDemandUnits: 0.15, unitCostInr: 74760, isDemoMetadata: true },
+    { itemId: 'SP-112', locationId: 'LOC-H08', dimensionsCm: '18 x 18 x 14 cm', unitVolumeM3: 0.005, unitWeightKg: 1.4, pickFrequencyPerDay: 0.9, dailyDemandUnits: 0.22, unitCostInr: 26880, isDemoMetadata: true },
+    { itemId: 'MAT-018', locationId: 'LOC-C01', dimensionsCm: '200 x 15 x 15 cm', unitVolumeM3: 0.045, unitWeightKg: 1.0, pickFrequencyPerDay: 5.1, dailyDemandUnits: 15.0, unitCostInr: 9240, isDemoMetadata: true },
+    { itemId: 'COMP-301', locationId: 'LOC-H02', dimensionsCm: '36 x 24 x 22 cm', unitVolumeM3: 0.019, unitWeightKg: 8.6, pickFrequencyPerDay: 6.4, dailyDemandUnits: 1.8, unitCostInr: 107520, isDemoMetadata: true },
+    { itemId: 'TOOL-502', locationId: 'LOC-ATC1', dimensionsCm: '16 x 4 x 4 cm', unitVolumeM3: 0.001, unitWeightKg: 0.6, pickFrequencyPerDay: 11.5, dailyDemandUnits: 3.2, unitCostInr: 12180, isDemoMetadata: true },
+    { itemId: 'SP-119', locationId: 'LOC-B03', dimensionsCm: '45 x 45 x 6 cm', unitVolumeM3: 0.012, unitWeightKg: 1.8, pickFrequencyPerDay: 0.3, dailyDemandUnits: 0.1, unitCostInr: 15120, isDemoMetadata: true },
+    { itemId: 'MAT-034', locationId: 'LOC-D02', dimensionsCm: '26 x 26 x 10 cm', unitVolumeM3: 0.007, unitWeightKg: 11.2, pickFrequencyPerDay: 7.8, dailyDemandUnits: 5.6, unitCostInr: 5208, isDemoMetadata: true },
+    { itemId: 'SP-125', locationId: 'LOC-E05', dimensionsCm: '125 x 12 x 9 cm', unitVolumeM3: 0.014, unitWeightKg: 3.8, pickFrequencyPerDay: 0.2, dailyDemandUnits: 0.08, unitCostInr: 176400, isDemoMetadata: true },
+  ];
+
+  for (const meta of warehouseMetaData) {
+    await prisma.warehouseProductMeta.create({
+      data: {
+        id: meta.itemId,
+        ...meta,
+      },
+    });
   }
 
   // 16. System State

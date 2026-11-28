@@ -23,6 +23,7 @@ import {
   Radar,
   ScanEye,
   Zap,
+  Warehouse,
 } from 'lucide-react';
 import { useManufacturingStore } from '../../services/manufacturingStore';
 import { useTheme } from '../../services/themeContext';
@@ -197,6 +198,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           icon: Zap,
           badge: 'kWh / ₹',
           badgeColor: 'text-amber-700 dark:text-amber-400 font-bold',
+        },
+        {
+          id: 'warehouse',
+          label: 'AI Warehouse Intelligence',
+          icon: Warehouse,
+          badge: lowStockCount > 0 ? `${lowStockCount} Alert` : 'Slotting AI',
+          badgeColor: 'text-blue-700 dark:text-cyan-400 font-bold',
         },
         {
           id: 'what-if',

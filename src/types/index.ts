@@ -700,4 +700,270 @@ export interface EnergySimulationResult {
   }[];
 }
 
+export type WarehouseVelocityCluster = 'Fast-Moving' | 'Moderate' | 'Slow-Moving';
+
+export interface WarehouseProductRecord {
+  id: string;
+  name: string;
+  category: string;
+  unit: string;
+  currentStock: number;
+  reservedStock: number;
+  availableStock: number;
+  minStockLevel: number;
+  leadTimeDays: number;
+  unitCostInr: number;
+  totalValueInr: number;
+  dailyDemand: number;
+  predictedMonthlyDemand: number;
+  pickFrequencyPerDay: number;
+  turnoverRatio: number;
+  velocityCluster: WarehouseVelocityCluster;
+  locationId: string;
+  storageLocation: string;
+  zoneId: string;
+  zoneName: string;
+  dimensionsCm: string;
+  unitVolumeM3: number;
+  unitWeightKg: number;
+  stockoutRisk: 'low' | 'medium' | 'high';
+  daysUntilStockout: number;
+  recommendedReorderQty: number;
+  relatedMachineId?: string;
+  description: string;
+  isDemoMetadata: boolean;
+  movementHistory: {
+    id: string;
+    timestamp: string;
+    type: string;
+    quantity: number;
+    referenceId: string;
+    performedBy: string;
+    notes: string;
+  }[];
+}
+
+export interface WarehouseLocationItem {
+  id: string;
+  label: string;
+  zoneId: string;
+  zoneName: string;
+  section: string;
+  rack: string;
+  row: number;
+  col: number;
+  maxCapacityUnits: number;
+  usedUnits: number;
+  availableCapacityUnits: number;
+  occupancyPct: number;
+  maxWeightKg: number;
+  distanceMeters: number;
+  allowedCategories: string[];
+  restricted: boolean;
+  restrictionReason?: string;
+  status: 'restricted' | 'low_capacity' | 'occupied' | 'available';
+  notes: string;
+  storedProducts: {
+    id: string;
+    name: string;
+    category: string;
+    quantity: number;
+    unit: string;
+    velocityCluster: WarehouseVelocityCluster;
+  }[];
+}
+
+export interface WarehouseZoneSummary {
+  id: string;
+  name: string;
+  section: string;
+  zoneType: string;
+  distanceFromDockM: number;
+  maxWeightKgPerSlot: number;
+  allowedCategories: string[];
+  totalCapacityUnits: number;
+  usedUnits: number;
+  utilizationPct: number;
+  locationCount: number;
+  overcrowded: boolean;
+  description: string;
+}
+
+export interface WarehouseForecastPoint {
+  period: string;
+  actual: number | null;
+  predicted: number;
+  lowerBound: number;
+  upperBound: number;
+}
+
+export interface WarehouseProductForecast {
+  itemId: string;
+  itemName: string;
+  category: string;
+  unit: string;
+  velocityCluster: WarehouseVelocityCluster;
+  currentStock: number;
+  availableStock: number;
+  minStockLevel: number;
+  dailyDemand: number;
+  weeklyDemand: number;
+  monthlyDemand: number;
+  trendGrowthPct: number;
+  mapePct: number;
+  shortagePredicted: boolean;
+  estimatedShortageQty: number;
+  daysUntilStockout: number;
+  recommendedReorderQty: number;
+  modelName: string;
+  dailyForecast: WarehouseForecastPoint[];
+  weeklyForecast: WarehouseForecastPoint[];
+  monthlyForecast: WarehouseForecastPoint[];
+}
+
+export interface WarehousePlacementRec {
+  id: string;
+  itemId: string;
+  itemName: string;
+  category: string;
+  velocityCluster: WarehouseVelocityCluster;
+  pickFrequencyPerDay: number;
+  currentLocationId: string;
+  currentLocationLabel: string;
+  currentZoneId: string;
+  currentDistanceM: number;
+  recommendedLocationId: string;
+  recommendedLocationLabel: string;
+  recommendedZoneId: string;
+  recommendedDistanceM: number;
+  distanceSavedM: number;
+  efficiencyGainPct: number;
+  reason: string;
+  expectedBenefit: string;
+  constraintsVerified: string;
+}
+
+export interface WarehouseLowStockAlert {
+  id: string;
+  itemId: string;
+  productName: string;
+  category: string;
+  unit: string;
+  currentStock: number;
+  availableStock: number;
+  minStockLevel: number;
+  predictedMonthlyDemand: number;
+  estimatedShortage: number;
+  recommendedReorderQty: number;
+  daysUntilStockout: number;
+  estimatedReorderCostInr: number;
+  severity: 'critical' | 'high' | 'medium';
+  storageLocation: string;
+}
+
+export interface WarehouseOptimizationInsight {
+  id: string;
+  category:
+    | 'Product Placement'
+    | 'Storage Utilization'
+    | 'High-Pick Prioritization'
+    | 'Picking Movement Reduction'
+    | 'Inventory Distribution'
+    | 'Storage Allocation';
+  priority: 'critical' | 'high' | 'medium';
+  title: string;
+  summary: string;
+  expectedBenefit: string;
+  linkedModule: 'inventory' | 'procurement' | 'orders' | 'production' | 'analytics';
+}
+
+export interface PickingRouteStop {
+  step: number;
+  locationId: string;
+  locationLabel: string;
+  zoneId: string;
+  itemId: string;
+  itemName: string;
+  orderRef: string;
+  pickQty: number;
+  distanceFromPrevM: number;
+  cumulativeDistanceM: number;
+}
+
+export interface WarehousePerformanceTrend {
+  period: string;
+  utilizationPct: number;
+  efficiencyScore: number;
+  avgPickMin: number;
+}
+
+export interface WarehouseDashboardData {
+  dataModeLabel: string;
+  kpis: {
+    totalProductsStored: number;
+    totalUnitsOnHand: number;
+    totalInventoryValueInr: number;
+    capacityUtilizationPct: number;
+    totalCapacityUnits: number;
+    availableCapacityUnits: number;
+    lowStockProductsCount: number;
+    pendingOrdersCount: number;
+    pendingPurchaseOrdersCount: number;
+    fastMovingCount: number;
+    slowMovingCount: number;
+    warehouseEfficiencyScore: number;
+    avgPickDistanceM: number;
+    overcrowdedZonesCount: number;
+  };
+  products: WarehouseProductRecord[];
+  locationItems: WarehouseLocationItem[];
+  zoneSummaries: WarehouseZoneSummary[];
+  forecasts: WarehouseProductForecast[];
+  placementRecommendations: WarehousePlacementRec[];
+  lowStockAlerts: WarehouseLowStockAlert[];
+  optimizationInsights: WarehouseOptimizationInsight[];
+  pickingRoute: {
+    stops: PickingRouteStop[];
+    optimizedDistanceM: number;
+    unoptimizedDistanceM: number;
+    distanceSavedM: number;
+    timeSavedMin: number;
+  };
+  performanceTrends: WarehousePerformanceTrend[];
+}
+
+export interface WarehouseSimulationResult {
+  isModeledSimulation: boolean;
+  assumptionsNote: string;
+  parameters: {
+    demandSurgePct: number;
+    capacityReductionPct: number;
+    incomingArrivalUnits: number;
+    applyOptimalPlacement: boolean;
+    orderVolumeDeltaPct: number;
+  };
+  baseline: {
+    storageUtilizationPct: number;
+    inventoryAvailabilityPct: number;
+    pickingWorkloadPerDay: number;
+    avgPickDistanceM: number;
+    potentialShortagesCount: number;
+    warehouseEfficiencyScore: number;
+  };
+  simulated: {
+    storageUtilizationPct: number;
+    inventoryAvailabilityPct: number;
+    pickingWorkloadPerDay: number;
+    avgPickDistanceM: number;
+    potentialShortagesCount: number;
+    shortageUnits: number;
+    warehouseEfficiencyScore: number;
+  };
+  impactChain: {
+    stage: string;
+    description: string;
+    severity: 'nominal' | 'warning' | 'critical';
+  }[];
+}
+
 
