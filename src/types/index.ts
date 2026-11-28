@@ -267,3 +267,270 @@ export interface ScenarioMetrics {
   totalCostUsd: number;
   onTimeDeliveryPct: number;
 }
+
+export interface RiskFactorBreakdown {
+  factor: string;
+  weightPct: number;
+  rawMetric: string;
+  riskContribution: number;
+  explanation: string;
+}
+
+export interface EvaluatedSupplier {
+  id: string;
+  name: string;
+  region: string;
+  tier: string;
+  category: string;
+  suppliedItemIds: string[];
+  onTimeDeliveryPct: number;
+  fulfillmentRatePct: number;
+  qualityPassPct: number;
+  avgDelayDays: number;
+  supplyConsistencyPct: number;
+  leadTimeDays: number;
+  unitPriceIndex: number;
+  activeContractValueUsd: number;
+  isAlternative: boolean;
+  alternativeForId?: string;
+  notes: string;
+  openPoCount: number;
+  delayedPoCount: number;
+  activePoValueUsd: number;
+  riskScore: number;
+  riskClassification: 'Low Risk' | 'Medium Risk' | 'High Risk';
+  riskLevel: 'low' | 'medium' | 'high';
+  factors: RiskFactorBreakdown[];
+  riskExplanation: string;
+  alternativeSuppliers: {
+    id: string;
+    name: string;
+    leadTimeDays: number;
+    unitPriceIndex: number;
+    estimatedRiskScore: number;
+  }[];
+}
+
+export interface ForecastPoint {
+  period: string;
+  actual: number | null;
+  predicted: number;
+  lowerBound: number;
+  upperBound: number;
+}
+
+export interface SkuDemandForecast {
+  itemId: string;
+  itemName: string;
+  unit: string;
+  category: string;
+  onHand: number;
+  available: number;
+  inTransitQty: number;
+  reorderPoint: number;
+  leadTimeDays: number;
+  unitCostUsd: number;
+  avgMonthlyDemand: number;
+  predictedNextMonthDemand: number;
+  predictedDailyDemand: number;
+  trendGrowthPct: number;
+  mapePct: number;
+  rmse: number;
+  daysUntilStockout: number;
+  shortagePredicted: boolean;
+  shortageQty: number;
+  recommendedSafetyStock: number;
+  recommendedOrderQty: number;
+  modelName: string;
+  historicalVsPredicted: ForecastPoint[];
+  dailyForecast: ForecastPoint[];
+  weeklyForecast: ForecastPoint[];
+  monthlyForecast: ForecastPoint[];
+}
+
+export interface SupplyChainDisruption {
+  id: string;
+  category:
+    | 'Supplier Delivery Delay'
+    | 'Inventory Shortage Horizon'
+    | 'Demand Surge Pressure'
+    | 'Supply Consistency & Quality'
+    | 'Single-Source Concentration';
+  title: string;
+  riskScore: number;
+  severity: 'critical' | 'high' | 'medium';
+  affectedProducts: { id: string; name: string }[];
+  affectedSuppliers: { id: string; name: string }[];
+  affectedOrders: string[];
+  operationalImpact: string;
+  financialExposureUsd: number;
+  recommendedAction: string;
+  actionType: 'create_po' | 'switch_supplier' | 'expedite_po' | 'increase_safety_stock';
+  actionPayload: Record<string, unknown>;
+  modelSource: string;
+  status: 'active' | 'monitoring' | 'mitigated';
+  detectedAt: string;
+}
+
+export interface SmartInventoryRecommendation {
+  id: string;
+  itemId: string;
+  itemName: string;
+  category: string;
+  recommendationType: 'Reorder Inventory' | 'Safety Stock Adjustment' | 'Alternative Supplier' | 'Critical Product Priority';
+  priority: 'critical' | 'high' | 'medium';
+  currentAvailable: number;
+  recommendedSafetyStock: number;
+  recommendedOrderQty: number;
+  daysUntilStockout: number;
+  primarySupplier: string;
+  alternativeSupplier?: string;
+  alternativeSupplierId?: string;
+  estimatedCostUsd: number;
+  slaExposureProtectedUsd: number;
+  rationale: string;
+}
+
+export interface SupplyChainDashboardData {
+  kpis: {
+    totalActiveSuppliers: number;
+    totalInventoryValueUsd: number;
+    highRiskSuppliersCount: number;
+    mediumRiskSuppliersCount: number;
+    predictedShortagesCount: number;
+    avgSupplierDeliveryPct: number;
+    supplyChainHealthScore: number;
+    pendingPurchaseOrdersCount: number;
+    activeDisruptionAlertsCount: number;
+    totalSlaExposureUsd: number;
+  };
+  suppliers: EvaluatedSupplier[];
+  forecasts: SkuDemandForecast[];
+  disruptions: SupplyChainDisruption[];
+  recommendations: SmartInventoryRecommendation[];
+  linkedOrdersCount: number;
+  dataModeLabel: string;
+}
+
+export interface SupplyChainSimulationResult {
+  scenarioType: 'supplier_delay' | 'demand_surge' | 'inventory_shortage' | 'supplier_unavailable';
+  targetSupplier: { id: string; name: string };
+  targetItem: { id: string; name: string; unit: string };
+  alternativeApplied: string | null;
+  baseline: {
+    daysOfCover: number;
+    onTimeDeliveryPct: number;
+    scheduleDelayHours: number;
+    slaPenaltyUsd: number;
+  };
+  simulated: {
+    daysOfCover: number;
+    shortageUnits: number;
+    onTimeDeliveryPct: number;
+    scheduleDelayHours: number;
+    slaPenaltyUsd: number;
+    expediteCostUsd: number;
+    netExposureUsd: number;
+  };
+  affectedOrders: string[];
+  affectedOperations: string[];
+  impactChain: {
+    stage: string;
+    description: string;
+    severity: 'nominal' | 'warning' | 'critical';
+  }[];
+}
+
+export type AiQualityDecision = 'PASS' | 'NEEDS_REVIEW' | 'REJECT';
+
+export interface DetectedDefect {
+  id: string;
+  type: string;
+  severity: 'critical' | 'high' | 'medium' | 'low';
+  confidence: number;
+  location: string;
+  bbox: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+}
+
+export interface AiQualityRecord {
+  id: string;
+  productId: string;
+  productCategory: string;
+  batchNumber: string;
+  machineId: string;
+  line: string;
+  timestamp: string;
+  imageDataUrl: string;
+  modelName: string;
+  isDemoSample: boolean;
+  aiDecision: AiQualityDecision;
+  finalDecision: AiQualityDecision;
+  humanCorrected: boolean;
+  correctedBy?: string;
+  correctionNotes?: string;
+  correctedAt?: string;
+  overallConfidence: number;
+  defects: DetectedDefect[];
+  recommendedAction: string;
+  linkedQualityInspectionId?: string;
+}
+
+export interface AiQualityDashboardData {
+  runtime: {
+    mode: 'EXTERNAL_YOLO' | 'GEMINI_VISION' | 'DEMO_MODE';
+    hasYoloEndpoint: boolean;
+    hasGeminiVision: boolean;
+    modelLabel: string;
+  };
+  kpis: {
+    totalInspected: number;
+    passedCount: number;
+    rejectedCount: number;
+    reviewCount: number;
+    totalDefectsDetected: number;
+    passPercentage: number;
+    humanCorrectedCount: number;
+  };
+  analytics: {
+    defectDistribution: { type: string; count: number }[];
+    dailyTrends: {
+      date: string;
+      total: number;
+      passed: number;
+      rejected: number;
+      review: number;
+      defects: number;
+    }[];
+    productBreakdown: {
+      category: string;
+      inspected: number;
+      defects: number;
+      rejected: number;
+    }[];
+    batchPerformance: {
+      batchNumber: string;
+      total: number;
+      passed: number;
+      rejected: number;
+      review: number;
+      defects: number;
+      passRatePct: number;
+      rejectionRatePct: number;
+    }[];
+    linePerformance: {
+      line: string;
+      total: number;
+      passed: number;
+      rejected: number;
+      defects: number;
+      passRatePct: number;
+    }[];
+  };
+  inspections: AiQualityRecord[];
+}
+

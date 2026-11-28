@@ -19,6 +19,12 @@ export async function seedDatabase() {
   await prisma.decisionRecommendation.deleteMany();
   await prisma.whatIfScenario.deleteMany();
   await prisma.appUser.deleteMany();
+  await prisma.auditLog.deleteMany();
+  await prisma.correctiveAction.deleteMany();
+  await prisma.supplierProfile.deleteMany();
+  await prisma.demandHistory.deleteMany();
+  await prisma.supplyChainDisruption.deleteMany();
+  await prisma.aiQualityInspection.deleteMany();
   await prisma.systemState.deleteMany();
 
   // 1. Employees
@@ -1259,6 +1265,410 @@ export async function seedDatabase() {
 
   for (const ca of correctiveActionsData) {
     await (prisma as any).correctiveAction.create({ data: ca });
+  }
+
+  // 15b. Seed Supply Chain Intelligence Profiles (Synthetic Demo Dataset linked to live POs & SKUs)
+  const suppliersData = [
+    {
+      id: 'SUP-001',
+      name: 'Apex Titanium Forgings International',
+      region: 'Rotterdam Hub, EU',
+      tier: 'Tier 1 Strategic',
+      category: 'Raw Materials',
+      suppliedItemIds: JSON.stringify(['MAT-021']),
+      onTimeDeliveryPct: 71.5,
+      fulfillmentRatePct: 84.0,
+      qualityPassPct: 95.8,
+      avgDelayDays: 3.4,
+      supplyConsistencyPct: 68.0,
+      leadTimeDays: 14,
+      unitPriceIndex: 100,
+      activeContractValueUsd: 245000,
+      isAlternative: false,
+      notes: 'Synthetic demo supplier profile. Customs clearance bottlenecks at Rotterdam terminal impacting Ti-6Al-4V shipments (PO-902).',
+    },
+    {
+      id: 'SUP-002',
+      name: 'CeramTec Precision Bearing GmbH',
+      region: 'Stuttgart, DE',
+      tier: 'Tier 1 Critical',
+      category: 'Precision Spares',
+      suppliedItemIds: JSON.stringify(['SP-104', 'SP-108']),
+      onTimeDeliveryPct: 91.2,
+      fulfillmentRatePct: 96.5,
+      qualityPassPct: 99.4,
+      avgDelayDays: 0.9,
+      supplyConsistencyPct: 92.0,
+      leadTimeDays: 7,
+      unitPriceIndex: 100,
+      activeContractValueUsd: 118000,
+      isAlternative: false,
+      notes: 'Primary ISO P2 hybrid ceramic bearing supplier for Makino M-004 spindles (PO-901).',
+    },
+    {
+      id: 'SUP-003',
+      name: 'Freudenberg Sealing Technologies',
+      region: 'Weinheim, DE',
+      tier: 'Tier 1 Standard',
+      category: 'Spares & Seals',
+      suppliedItemIds: JSON.stringify(['SP-112', 'SP-119']),
+      onTimeDeliveryPct: 97.4,
+      fulfillmentRatePct: 98.8,
+      qualityPassPct: 99.6,
+      avgDelayDays: 0.2,
+      supplyConsistencyPct: 96.5,
+      leadTimeDays: 5,
+      unitPriceIndex: 100,
+      activeContractValueUsd: 64000,
+      isAlternative: false,
+      notes: 'High-consistency partner with automated Kanban replenishment (PO-903 delivered on schedule).',
+    },
+    {
+      id: 'SUP-004',
+      name: 'Kennametal Industrial Tools',
+      region: 'Pittsburgh, US',
+      tier: 'Tier 1 Standard',
+      category: 'Cutting Tooling',
+      suppliedItemIds: JSON.stringify(['TOOL-502']),
+      onTimeDeliveryPct: 94.6,
+      fulfillmentRatePct: 97.2,
+      qualityPassPct: 98.9,
+      avgDelayDays: 0.6,
+      supplyConsistencyPct: 94.0,
+      leadTimeDays: 4,
+      unitPriceIndex: 100,
+      activeContractValueUsd: 89000,
+      isAlternative: false,
+      notes: 'Consistent 4-day air freight cadence for solid carbide AlTiN endmills (PO-904).',
+    },
+    {
+      id: 'SUP-005',
+      name: 'Vanguard Superalloys Corp',
+      region: 'Sheffield, UK',
+      tier: 'Tier 1 Strategic',
+      category: 'Raw Materials',
+      suppliedItemIds: JSON.stringify(['MAT-018']),
+      onTimeDeliveryPct: 81.0,
+      fulfillmentRatePct: 89.5,
+      qualityPassPct: 96.2,
+      avgDelayDays: 2.1,
+      supplyConsistencyPct: 79.0,
+      leadTimeDays: 18,
+      unitPriceIndex: 102,
+      activeContractValueUsd: 192000,
+      isAlternative: false,
+      notes: 'Vacuum-melted Inconel 718 supplier; long 18-day metallurgical certification lead time.',
+    },
+    {
+      id: 'SUP-006',
+      name: 'Bosch Rexroth Industrial Hydraulics',
+      region: 'Lohr am Main, DE',
+      tier: 'Tier 1 Critical',
+      category: 'Electro-Hydraulics',
+      suppliedItemIds: JSON.stringify(['COMP-301']),
+      onTimeDeliveryPct: 86.5,
+      fulfillmentRatePct: 92.0,
+      qualityPassPct: 98.1,
+      avgDelayDays: 1.5,
+      supplyConsistencyPct: 84.5,
+      leadTimeDays: 12,
+      unitPriceIndex: 100,
+      activeContractValueUsd: 134000,
+      isAlternative: false,
+      notes: 'Proportional servo valve OEM; moderate allocation constraint on semiconductor driver boards.',
+    },
+    {
+      id: 'SUP-007',
+      name: 'ATI Specialty Titanium & Alloys',
+      region: 'Albany, US',
+      tier: 'Qualified Backup',
+      category: 'Raw Materials',
+      suppliedItemIds: JSON.stringify(['MAT-021']),
+      onTimeDeliveryPct: 95.8,
+      fulfillmentRatePct: 97.5,
+      qualityPassPct: 99.1,
+      avgDelayDays: 0.4,
+      supplyConsistencyPct: 94.8,
+      leadTimeDays: 8,
+      unitPriceIndex: 107,
+      activeContractValueUsd: 45000,
+      isAlternative: true,
+      alternativeForId: 'SUP-001',
+      notes: 'Qualified aerospace backup for MAT-021 (+7% unit premium, 6 days faster air-certified lead time).',
+    },
+    {
+      id: 'SUP-008',
+      name: 'Timken Aerospace Precision Bearings',
+      region: 'Keene, US',
+      tier: 'Qualified Backup',
+      category: 'Precision Spares',
+      suppliedItemIds: JSON.stringify(['SP-104']),
+      onTimeDeliveryPct: 96.4,
+      fulfillmentRatePct: 98.0,
+      qualityPassPct: 99.5,
+      avgDelayDays: 0.3,
+      supplyConsistencyPct: 95.2,
+      leadTimeDays: 5,
+      unitPriceIndex: 105,
+      activeContractValueUsd: 32000,
+      isAlternative: true,
+      alternativeForId: 'SUP-002',
+      notes: 'Drop-in ISO P2 ceramic bearing secondary source for M-004 high-speed spindle.',
+    },
+  ];
+
+  for (const sup of suppliersData) {
+    await prisma.supplierProfile.create({ data: sup });
+  }
+
+  // 15c. Seed Historical Monthly Demand Time-Series (Synthetic Demo Baseline, 8 months per key SKU)
+  const monthlySeries: Record<string, { unit: string; base: number[]; predOffset: number[] }> = {
+    'MAT-021': {
+      unit: 'kg',
+      base: [410, 445, 470, 520, 560, 610, 655, 720],
+      predOffset: [8, -12, 10, -18, 15, -14, 18, -22],
+    },
+    'MAT-018': {
+      unit: 'kg',
+      base: [320, 340, 335, 365, 390, 405, 425, 450],
+      predOffset: [-10, 12, -8, 14, -12, 10, -15, 11],
+    },
+    'SP-104': {
+      unit: 'sets',
+      base: [2, 2, 3, 2, 3, 4, 3, 5],
+      predOffset: [0, 0, -1, 0, 0, -1, 0, -1],
+    },
+    'TOOL-502': {
+      unit: 'units',
+      base: [38, 42, 44, 48, 52, 55, 58, 64],
+      predOffset: [2, -1, 2, -3, 2, -2, 3, -2],
+    },
+    'COMP-301': {
+      unit: 'units',
+      base: [6, 7, 8, 8, 9, 10, 11, 12],
+      predOffset: [0, -1, 1, 0, -1, 1, 0, -1],
+    },
+    'SP-112': {
+      unit: 'kits',
+      base: [3, 4, 3, 4, 5, 4, 5, 6],
+      predOffset: [0, -1, 0, 0, -1, 0, 0, -1],
+    },
+  };
+
+  const monthLabels = [
+    { date: '2026-02-01', label: 'Feb 2026' },
+    { date: '2026-03-01', label: 'Mar 2026' },
+    { date: '2026-04-01', label: 'Apr 2026' },
+    { date: '2026-05-01', label: 'May 2026' },
+    { date: '2026-06-01', label: 'Jun 2026' },
+    { date: '2026-07-01', label: 'Jul 2026' },
+    { date: '2026-08-01', label: 'Aug 2026' },
+    { date: '2026-09-01', label: 'Sep 2026' },
+  ];
+
+  const itemNamesMap: Record<string, string> = {
+    'MAT-021': 'Aerospace Grade 5 Titanium Billet 180mm',
+    'MAT-018': 'Inconel 718 High-Temp Nickel Alloy Bar',
+    'SP-104': 'High-Precision Ceramic Spindle Bearing (ISO P2)',
+    'TOOL-502': 'Solid Carbide 5-Flute Endmill 16mm AlTiN',
+    'COMP-301': 'Bosch Rexroth Proportional Hydraulic Directional Valve',
+    'SP-112': 'Through-Spindle Coolant Rotary Union Seal Kit',
+  };
+
+  let dhCounter = 1;
+  for (const [itemId, series] of Object.entries(monthlySeries)) {
+    for (let i = 0; i < monthLabels.length; i++) {
+      const actual = series.base[i];
+      const predicted = Math.max(1, actual + series.predOffset[i]);
+      await prisma.demandHistory.create({
+        data: {
+          id: `DH-${String(dhCounter++).padStart(3, '0')}`,
+          itemId,
+          itemName: itemNamesMap[itemId] || itemId,
+          periodDate: monthLabels[i].date,
+          periodLabel: monthLabels[i].label,
+          actualDemand: actual,
+          predictedDemand: predicted,
+          unit: series.unit,
+        },
+      });
+    }
+  }
+
+  // 15d. Seed AI Quality Inspection Demo Records (clearly labeled DEMO MODE baselines)
+  const aiQualityData = [
+    {
+      id: 'AIQ-501',
+      productId: 'PROD-TI-01',
+      productCategory: 'Turbine Impeller',
+      batchNumber: 'BATCH-8821',
+      machineId: 'M-004',
+      line: 'Line 2 - Stamping & Heavy Fabrication',
+      timestamp: '2026-11-28T02:15:00Z',
+      imageDataUrl: '/samples/sample_impeller_scratch.jpg',
+      modelName: 'DEMO MODE · Pre-Annotated YOLOv8 Baseline',
+      isDemoSample: true,
+      aiDecision: 'REJECT',
+      finalDecision: 'REJECT',
+      humanCorrected: false,
+      overallConfidence: 94.2,
+      defectsJson: JSON.stringify([
+        {
+          id: 'DEF-1',
+          type: 'Surface Scratch',
+          severity: 'critical',
+          confidence: 94.2,
+          location: 'Center Blade Leading Face',
+          bbox: { x: 38, y: 34, width: 17, height: 18 },
+        },
+        {
+          id: 'DEF-2',
+          type: 'Deformation',
+          severity: 'high',
+          confidence: 89.6,
+          location: 'Left Blade Trailing Edge (Chatter)',
+          bbox: { x: 24, y: 34, width: 14, height: 22 },
+        },
+      ]),
+      recommendedAction:
+        'Quarantine BATCH-8821 unit, inspect M-004 spindle bearing (WO-204), and reroute OP-27 finishing to M-006.',
+      linkedQualityInspectionId: 'QI-404',
+    },
+    {
+      id: 'AIQ-502',
+      productId: 'PROD-CF-03',
+      productCategory: 'Coupling Flange',
+      batchNumber: 'BATCH-8825',
+      machineId: 'M-003',
+      line: 'Line 2 - Stamping & Heavy Fabrication',
+      timestamp: '2026-11-27T18:40:00Z',
+      imageDataUrl: '/samples/sample_flange_crack.jpg',
+      modelName: 'DEMO MODE · Pre-Annotated YOLOv8 Baseline',
+      isDemoSample: true,
+      aiDecision: 'REJECT',
+      finalDecision: 'REJECT',
+      humanCorrected: false,
+      overallConfidence: 96.4,
+      defectsJson: JSON.stringify([
+        {
+          id: 'DEF-3',
+          type: 'Crack',
+          severity: 'critical',
+          confidence: 96.4,
+          location: 'Bolt Hole Web to Outer Rim',
+          bbox: { x: 43, y: 49, width: 10, height: 26 },
+        },
+        {
+          id: 'DEF-4',
+          type: 'Deformation',
+          severity: 'high',
+          confidence: 87.8,
+          location: 'Outer Flange Rim Edge',
+          bbox: { x: 52, y: 43, width: 17, height: 12 },
+        },
+      ]),
+      recommendedAction:
+        'Reject coupling flange immediately; verify hydraulic press tonnage profile on M-003 and inspect die alignment.',
+    },
+    {
+      id: 'AIQ-503',
+      productId: 'PROD-HC-04',
+      productCategory: 'Hydraulic Cylinder',
+      batchNumber: 'BATCH-8818',
+      machineId: 'M-002',
+      line: 'Line 1 - High-Precision Milling',
+      timestamp: '2026-11-27T14:20:00Z',
+      imageDataUrl: '/samples/sample_cylinder_pass.jpg',
+      modelName: 'DEMO MODE · Pre-Annotated YOLOv8 Baseline',
+      isDemoSample: true,
+      aiDecision: 'PASS',
+      finalDecision: 'PASS',
+      humanCorrected: false,
+      overallConfidence: 98.5,
+      defectsJson: JSON.stringify([]),
+      recommendedAction: 'Release unit to packing & downstream ORDER-1043 shipment.',
+      linkedQualityInspectionId: 'QI-402',
+    },
+    {
+      id: 'AIQ-504',
+      productId: 'PROD-TH-02',
+      productCategory: 'Turbine Housing',
+      batchNumber: 'BATCH-8799',
+      machineId: 'M-001',
+      line: 'Line 1 - High-Precision Milling',
+      timestamp: '2026-11-26T16:10:00Z',
+      imageDataUrl: '/samples/sample_impeller_scratch.jpg',
+      modelName: 'DEMO MODE · Pre-Annotated YOLOv8 Baseline',
+      isDemoSample: true,
+      aiDecision: 'NEEDS_REVIEW',
+      finalDecision: 'PASS',
+      humanCorrected: true,
+      correctedBy: 'Priya Das (QUALITY_INSPECTOR)',
+      correctionNotes: 'Verified optical reflection artifact under polarized CMM lamp; surface Ra = 0.38µm within tolerance.',
+      correctedAt: '2026-11-26T16:45:00Z',
+      overallConfidence: 68.4,
+      defectsJson: JSON.stringify([
+        {
+          id: 'DEF-5',
+          type: 'Colour Irregularity',
+          severity: 'low',
+          confidence: 68.4,
+          location: 'Upper Specular Face',
+          bbox: { x: 40, y: 36, width: 15, height: 14 },
+        },
+      ]),
+      recommendedAction: 'Monitor coolant nozzle flow; no structural rework required.',
+      linkedQualityInspectionId: 'QI-401',
+    },
+    {
+      id: 'AIQ-505',
+      productId: 'PROD-TI-02',
+      productCategory: 'Turbine Impeller',
+      batchNumber: 'BATCH-8821',
+      machineId: 'M-004',
+      line: 'Line 2 - Stamping & Heavy Fabrication',
+      timestamp: '2026-11-25T11:30:00Z',
+      imageDataUrl: '/samples/sample_impeller_scratch.jpg',
+      modelName: 'DEMO MODE · Pre-Annotated YOLOv8 Baseline',
+      isDemoSample: true,
+      aiDecision: 'NEEDS_REVIEW',
+      finalDecision: 'NEEDS_REVIEW',
+      humanCorrected: false,
+      overallConfidence: 71.5,
+      defectsJson: JSON.stringify([
+        {
+          id: 'DEF-6',
+          type: 'Surface Scratch',
+          severity: 'medium',
+          confidence: 71.5,
+          location: 'Blade Edge Transition',
+          bbox: { x: 35, y: 33, width: 16, height: 17 },
+        },
+      ]),
+      recommendedAction: 'Hold for manual profilometer Ra verification by Senior Quality Inspector.',
+    },
+    {
+      id: 'AIQ-506',
+      productId: 'PROD-HC-05',
+      productCategory: 'Hydraulic Cylinder',
+      batchNumber: 'BATCH-8830',
+      machineId: 'M-002',
+      line: 'Line 3 - Quality Assurance & Metrology',
+      timestamp: '2026-11-24T09:15:00Z',
+      imageDataUrl: '/samples/sample_cylinder_pass.jpg',
+      modelName: 'DEMO MODE · Pre-Annotated YOLOv8 Baseline',
+      isDemoSample: true,
+      aiDecision: 'PASS',
+      finalDecision: 'PASS',
+      humanCorrected: false,
+      overallConfidence: 97.9,
+      defectsJson: JSON.stringify([]),
+      recommendedAction: 'Passed CMM and visual surface check; cleared for assembly.',
+    },
+  ];
+
+  for (const aiq of aiQualityData) {
+    await prisma.aiQualityInspection.create({ data: aiq });
   }
 
   // 16. System State

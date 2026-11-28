@@ -18,7 +18,15 @@ import {
   WhatIfScenario,
 } from '../types';
 import { AppUser, UserRole } from '../types/auth';
-import { AuditLog, CorrectiveAction } from '../types';
+import {
+  AuditLog,
+  CorrectiveAction,
+  SupplyChainDashboardData,
+  SupplyChainSimulationResult,
+  AiQualityDashboardData,
+  AiQualityDecision,
+  AiQualityRecord,
+} from '../types';
 
 const API_BASE_URL =
   import.meta.env.VITE_API_URL || '';
@@ -59,15 +67,22 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(url, { ...options, headers });
   if (!response.ok) {
     let errorMsg = `HTTP ${response.status} ${response.statusText}`;
+    let errorCode: string | undefined;
     try {
       const errJson = await response.json();
       if (errJson.error) {
         errorMsg = errJson.error;
       }
+      if (errJson.code) {
+        errorCode = errJson.code;
+      }
     } catch {
       // ignore
     }
-    throw new Error(errorMsg);
+    const err: any = new Error(errorMsg);
+    err.statusCode = response.status;
+    if (errorCode) err.code = errorCode;
+    throw err;
   }
 
   const json: ApiEnvelope<T> = await response.json();
@@ -293,6 +308,104 @@ export const ApiService = {
     request<AppUser>(`/api/workforce/users/${userId}/role`, {
       method: 'PATCH',
       body: JSON.stringify({ role }),
+    }),
+
+  // AI Supply Chain Intelligence
+  getSupplyChainDashboard: () =>
+    request<SupplyChainDashboardData>('/api/supply-chain/dashboard'),
+
+  simulateSupplyChain: (payload: {
+    scenarioType: 'supplier_delay' | 'demand_surge' | 'inventory_shortage' | 'supplier_unavailable';
+    supplierId?: string;
+    itemId?: string;
+    delayDays?: number;
+    demandIncreasePct?: number;
+    shortagePct?: number;
+    switchToAlternative?: boolean;
+  }) =>
+    request<SupplyChainSimulationResult>('/api/supply-chain/simulate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateSupplyChainDisruptionStatus: (id: string, status: 'active' | 'monitoring' | 'mitigated') =>
+    request<{ id: string; status: string }>(`/api/supply-chain/disruptions/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+
+  importSupplyChainDataset: (
+    datasetType: 'inventory' | 'suppliers' | 'purchase_orders' | 'demand_history',
+    rows: Record<string, unknown>[]
+  ) =>
+    request<{ importedCount: number; errors: string[] }>('/api/supply-chain/import', {
+      method: 'POST',
+      body: JSON.stringify({ datasetType, rows }),
+    }),
+
+  askSupplyChainAssistant: (question: string) =>
+    request<{ answer: string; model: string; timestamp: string }>('/api/supply-chain/assistant', {
+      method: 'POST',
+      body: JSON.stringify({ question }),
+    }),
+
+  // AI Quality Inspection
+  getAiQualityDashboard: () =>
+    request<AiQualityDashboardData>('/api/ai-quality/dashboard'),
+
+  inspectAiQualityImage: (payload: {
+    productId: string;
+    productCategory: string;
+    batchNumber: string;
+    machineId?: string;
+    line?: string;
+    imageDataUrl: string;
+    passThreshold?: number;
+    rejectThreshold?: number;
+  }) =>
+    request<AiQualityRecord>('/api/ai-quality/inspect', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  inspectAiQualityDemoSample: (payload: {
+    sampleKey: 'impeller_scratch' | 'flange_crack' | 'cylinder_pass';
+    productId?: string;
+    productCategory?: string;
+    batchNumber?: string;
+    machineId?: string;
+    line?: string;
+    passThreshold?: number;
+    rejectThreshold?: number;
+  }) =>
+    request<AiQualityRecord>('/api/ai-quality/inspect-demo', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  overrideAiQualityDecision: (
+    id: string,
+    finalDecision: AiQualityDecision,
+    correctionNotes: string
+  ) =>
+    request<AiQualityRecord>(`/api/ai-quality/inspections/${id}/decision`, {
+      method: 'PATCH',
+      body: JSON.stringify({ finalDecision, correctionNotes }),
+    }),
+
+  syncAiQualityToQualityModule: (id: string) =>
+    request<{
+      inspection: AiQualityRecord;
+      linkedQualityInspectionId: string;
+      createdCorrectiveActionId?: string;
+    }>(`/api/ai-quality/inspections/${id}/sync-quality`, {
+      method: 'POST',
+    }),
+
+  askAiQualityAssistant: (question: string) =>
+    request<{ answer: string; model: string; timestamp: string }>('/api/ai-quality/assistant', {
+      method: 'POST',
+      body: JSON.stringify({ question }),
     }),
 
   // Bulk Fetch all operational entities in parallel

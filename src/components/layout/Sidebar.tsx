@@ -20,6 +20,8 @@ import {
   Shield,
   KeyRound,
   ShieldAlert,
+  Radar,
+  ScanEye,
 } from 'lucide-react';
 import { useManufacturingStore } from '../../services/manufacturingStore';
 import { useTheme } from '../../services/themeContext';
@@ -150,6 +152,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           badge: '98.2%',
         },
         {
+          id: 'ai-quality',
+          label: 'AI Quality Inspection',
+          icon: ScanEye,
+          badge: 'Vision AI',
+          badgeColor: 'text-emerald-700 dark:text-emerald-400 font-bold',
+        },
+        {
           id: 'corrective-actions',
           label: 'Corrective Actions',
           icon: ShieldAlert,
@@ -174,6 +183,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       group: 'INTELLIGENCE',
       items: [
+        {
+          id: 'supply-chain',
+          label: 'AI Supply Chain',
+          icon: Radar,
+          badge: lowStockCount > 0 ? `${lowStockCount} Risk` : 'AI ML',
+          badgeColor: lowStockCount > 0 ? 'text-rose-700 dark:text-rose-400 font-bold' : 'text-blue-700 dark:text-cyan-400 font-bold',
+        },
         {
           id: 'what-if',
           label: 'What-If Simulator',

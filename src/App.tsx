@@ -17,6 +17,8 @@ import { Quality } from './components/modules/Quality';
 import { Workforce } from './components/modules/Workforce';
 import { OrdersDelivery } from './components/modules/OrdersDelivery';
 import { WhatIfSimulator } from './components/modules/WhatIfSimulator';
+import { SupplyChainIntelligence } from './components/modules/SupplyChainIntelligence';
+import { AiQualityInspection } from './components/modules/AiQualityInspection';
 import { DecisionCenter } from './components/modules/DecisionCenter';
 import { Analytics } from './components/modules/Analytics';
 import { AlertCenter } from './components/modules/AlertCenter';
@@ -92,6 +94,8 @@ function AppContent() {
         return <Procurement />;
       case 'quality':
         return <Quality />;
+      case 'ai-quality':
+        return <AiQualityInspection />;
       case 'corrective-actions':
         return <Quality initialSection="corrective-actions" />;
       case 'workforce':
@@ -100,6 +104,8 @@ function AppContent() {
         return <OrdersDelivery />;
       case 'what-if':
         return <WhatIfSimulator />;
+      case 'supply-chain':
+        return <SupplyChainIntelligence />;
       case 'decision-center':
         return <DecisionCenter />;
       case 'analytics':

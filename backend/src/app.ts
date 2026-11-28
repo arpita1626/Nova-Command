@@ -16,17 +16,19 @@ import decisionRoutes from './routes/decision.routes';
 import whatIfRoutes from './routes/whatif.routes';
 import workforceRoutes from './routes/workforce.routes';
 import auditRoutes from './routes/audit.routes';
+import supplyChainRoutes from './routes/supplyChain.routes';
+import aiQualityRoutes from './routes/aiQuality.routes';
 
 export const app = express();
 
 // Middlewares
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+    origin: process.env.CORS_ORIGIN || true,
     credentials: true,
   })
 );
-app.use(express.json());
+app.use(express.json({ limit: '15mb' }));
 app.use(requestLogger);
 
 // Service Root
@@ -67,6 +69,8 @@ app.use('/api/decisions', decisionRoutes);
 app.use('/api/what-if', whatIfRoutes);
 app.use('/api/workforce', workforceRoutes);
 app.use('/api/audit-logs', auditRoutes);
+app.use('/api/supply-chain', supplyChainRoutes);
+app.use('/api/ai-quality', aiQualityRoutes);
 
 // 404 Handler for /api routes
 app.use('/api', (req, res) => {

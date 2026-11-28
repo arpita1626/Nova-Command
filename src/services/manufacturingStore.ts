@@ -440,6 +440,33 @@ export function useManufacturingStore() {
       }
     },
 
+    createPurchaseOrder: async (data: {
+      supplier: string;
+      itemId: string;
+      quantity: number;
+      unitPriceUsd: number;
+      expectedDelivery: string;
+      notes?: string;
+    }) => {
+      try {
+        const created = await ApiService.createPurchaseOrder(data);
+        await syncStateFromBackend();
+        setToast({
+          text: `Purchase Order ${created.id} dispatched to ${created.supplier} (${created.quantity} units of ${created.itemId}).`,
+          type: 'success',
+        });
+        return created;
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setToast({ text: `Failed to create purchase order: ${msg}`, type: 'error' });
+        throw err;
+      }
+    },
+
+    refreshAllState: async () => {
+      await syncStateFromBackend();
+    },
+
     // 6. Quality Inspection Logging
     addQualityInspection: async (qi: Partial<QualityInspection>) => {
       try {
