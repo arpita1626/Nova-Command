@@ -534,3 +534,170 @@ export interface AiQualityDashboardData {
   inspections: AiQualityRecord[];
 }
 
+export interface EnergyReadingRecord {
+  id: string;
+  timestamp: string;
+  machineId: string;
+  department: string;
+  energyKwh: number;
+  operatingHours: number;
+  productionOutput: number;
+  tariffInrPerKwh: number;
+  shift: string;
+  peakWindow: string;
+  isSyntheticDemo: boolean;
+  source: string;
+}
+
+export interface EnergyForecastPoint {
+  period: string;
+  actual: number | null;
+  predicted: number;
+  lowerBound: number;
+  upperBound: number;
+  expenditureInr: number;
+  isPeakPeriod?: boolean;
+}
+
+export interface EnergyAnomalyItem {
+  id: string;
+  entityType: 'machine' | 'department';
+  machineId: string;
+  machineName: string;
+  department: string;
+  detectedTime: string;
+  consumptionKwh: number;
+  expectedRangeKwh: { min: number; max: number };
+  anomalyScore: number;
+  severity: 'critical' | 'high' | 'medium';
+  anomalyCategory:
+    | 'Energy Consumption Spike'
+    | 'Excessive Machine Load'
+    | 'Idle Period Waste'
+    | 'Department Consumption Shift'
+    | 'Efficiency Step-Change';
+  explanation: string;
+  recommendedAction: string;
+  status: 'active' | 'acknowledged' | 'resolved';
+  algorithm: string;
+}
+
+export interface EnergyOptimizationRec {
+  id: string;
+  title: string;
+  category:
+    | 'Schedule Adjustment'
+    | 'Idle Power Reduction'
+    | 'Peak Tariff Shifting'
+    | 'Maintenance Efficiency'
+    | 'Utilization Balancing';
+  priority: 'critical' | 'high' | 'medium';
+  targetMachineId: string;
+  targetDepartment: string;
+  estimatedSavingsKwhMonth: number;
+  estimatedSavingsInrMonth: number;
+  assumptions: string;
+  actionSummary: string;
+  linkedModule: 'machines' | 'production' | 'maintenance' | 'factory-floor';
+  isModeledEstimate: boolean;
+}
+
+export interface EnergyMachineMetric {
+  machineId: string;
+  machineName: string;
+  department: string;
+  status: string;
+  utilization: number;
+  healthScore: number;
+  totalKwh: number;
+  expenditureInr: number;
+  operatingHours: number;
+  outputUnits: number;
+  avgDailyKwh: number;
+  kwhPerHour: number;
+  kwhPerUnit: number;
+  efficiencyScore: number;
+  readingsCount: number;
+}
+
+export interface EnergyDepartmentMetric {
+  department: string;
+  totalKwh: number;
+  expenditureInr: number;
+  machineCount: number;
+  operatingHours: number;
+  outputUnits: number;
+  sharePct: number;
+  avgEfficiency: number;
+}
+
+export interface EnergyDashboardData {
+  dataModeLabel: string;
+  scopeMachineId: string;
+  kpis: {
+    totalEnergyKwh: number;
+    estimatedExpenditureInr: number;
+    avgDailyEnergyKwh: number;
+    predictedMonthlyKwh: number;
+    predictedMonthlyInr: number;
+    energyEfficiencyScore: number;
+    potentialSavingsKwh: number;
+    potentialSavingsInr: number;
+    activeAnomaliesCount: number;
+    avgTariffInr: number;
+    totalReadingsCount: number;
+    uploadedReadingsCount: number;
+  };
+  departments: EnergyDepartmentMetric[];
+  machines: EnergyMachineMetric[];
+  forecasting: {
+    modelName: string;
+    mapePct: number;
+    rmse: number;
+    r2: number;
+    trendDirectionPct: number;
+    peakWindows: { window: string; avgTariffInr: number; dominantLoad: string }[];
+    topPeakDates: { date: string; kwh: number; inr: number }[];
+    inefficiencies: string[];
+    historicalVsPredicted: EnergyForecastPoint[];
+    dailyForecast: EnergyForecastPoint[];
+    weeklyForecast: EnergyForecastPoint[];
+    monthlyForecast: EnergyForecastPoint[];
+  };
+  anomalies: EnergyAnomalyItem[];
+  recommendations: EnergyOptimizationRec[];
+  readings: EnergyReadingRecord[];
+}
+
+export interface EnergySimulationResult {
+  isModeledSimulation: boolean;
+  assumptionsNote: string;
+  parameters: {
+    machineId: string;
+    operatingHoursDeltaPct: number;
+    targetUtilizationPct: number;
+    scheduleShiftMode: 'current_mixed' | 'shift_offpeak' | 'balanced_load';
+    tariffInrPerKwh: number;
+    effectiveTariffInrPerKwh: number;
+    reductionTargetPct: number;
+  };
+  baseline: {
+    energyKwh: number;
+    expenditureInr: number;
+    efficiencyScore: number;
+  };
+  simulated: {
+    energyKwh: number;
+    expenditureInr: number;
+    savingsKwh: number;
+    savingsInr: number;
+    efficiencyScore: number;
+  };
+  impactChain: {
+    stage: string;
+    description: string;
+    severity: 'nominal' | 'warning' | 'critical';
+  }[];
+}
+
+

@@ -25,6 +25,8 @@ export async function seedDatabase() {
   await prisma.demandHistory.deleteMany();
   await prisma.supplyChainDisruption.deleteMany();
   await prisma.aiQualityInspection.deleteMany();
+  await prisma.energyReading.deleteMany();
+  await prisma.energyAnomaly.deleteMany();
   await prisma.systemState.deleteMany();
 
   // 1. Employees
@@ -1669,6 +1671,132 @@ export async function seedDatabase() {
 
   for (const aiq of aiQualityData) {
     await prisma.aiQualityInspection.create({ data: aiq });
+  }
+
+  // 15B. AI Energy Intelligence — 30-Day Deterministic Historical Telemetry Baseline (Synthetic Demo)
+  const machineEnergyProfiles = [
+    {
+      machineId: 'M-001',
+      department: 'Line 1 - High-Precision Milling',
+      baseKw: 42.5,
+      baseHours: 16.0,
+      baseOutput: 94,
+      shift: 'Shift A (06:00 - 14:00)',
+      tariff: 8.4,
+      peakWindow: 'Mid-Day (10:00 - 16:00)',
+    },
+    {
+      machineId: 'M-002',
+      department: 'Line 1 - High-Precision Milling',
+      baseKw: 36.8,
+      baseHours: 15.0,
+      baseOutput: 112,
+      shift: 'Shift A (06:00 - 14:00)',
+      tariff: 8.4,
+      peakWindow: 'Mid-Day (10:00 - 16:00)',
+    },
+    {
+      machineId: 'M-003',
+      department: 'Line 2 - Stamping & Heavy Fabrication',
+      baseKw: 78.4,
+      baseHours: 16.0,
+      baseOutput: 210,
+      shift: 'Shift B (14:00 - 22:00)',
+      tariff: 11.2,
+      peakWindow: 'Evening Peak (18:00 - 22:00)',
+    },
+    {
+      machineId: 'M-004',
+      department: 'Line 2 - Stamping & Heavy Fabrication',
+      baseKw: 46.5,
+      baseHours: 15.0,
+      baseOutput: 82,
+      shift: 'Shift B (14:00 - 22:00)',
+      tariff: 11.2,
+      peakWindow: 'Evening Peak (18:00 - 22:00)',
+    },
+    {
+      machineId: 'M-005',
+      department: 'Line 3 - Quality Assurance & Metrology',
+      baseKw: 12.4,
+      baseHours: 14.0,
+      baseOutput: 68,
+      shift: 'Shift A (06:00 - 14:00)',
+      tariff: 8.2,
+      peakWindow: 'Morning Shift (08:00 - 12:00)',
+    },
+    {
+      machineId: 'M-006',
+      department: 'Line 2 - Stamping & Heavy Fabrication',
+      baseKw: 14.2,
+      baseHours: 16.0, // High standby/idle hours vs low productive output
+      baseOutput: 18,
+      shift: 'Shift C (22:00 - 06:00)',
+      tariff: 7.4,
+      peakWindow: 'Overnight Standby (22:00 - 06:00)',
+    },
+  ];
+
+  const baseDate = new Date('2026-10-29T00:00:00Z');
+  let energySeq = 1;
+  for (let dayIdx = 0; dayIdx < 30; dayIdx++) {
+    const dt = new Date(baseDate.getTime() + dayIdx * 86400000);
+    const dayStr = dt.toISOString().slice(0, 10);
+    const dayOfWeek = dt.getUTCDay(); // 0=Sun, 6=Sat
+    const weekendFactor = dayOfWeek === 0 ? 0.72 : dayOfWeek === 6 ? 0.86 : 1.0;
+
+    for (const prof of machineEnergyProfiles) {
+      // Deterministic periodic modulation
+      const wave = 1 + Math.sin((dayIdx + prof.baseKw) * 0.45) * 0.035;
+      let hours = Number((prof.baseHours * weekendFactor).toFixed(1));
+      let kw = prof.baseKw * wave;
+      let output = Math.max(8, Math.round(prof.baseOutput * weekendFactor * wave));
+      let tariff = prof.tariff;
+
+      // M-004 bearing degradation drift & recent spike
+      if (prof.machineId === 'M-004') {
+        const drift = 1 + (dayIdx / 29) * 0.28;
+        kw = prof.baseKw * drift;
+        if (dayIdx === 28 || dayIdx === 29) {
+          kw = 76.2; // Severe spindle bearing drag spike
+          hours = 14.8;
+          output = 46; // Throughput dropped while kWh spiked
+        }
+      }
+
+      // M-003 stamping press unexpected surge on day 26
+      if (prof.machineId === 'M-003' && dayIdx === 26) {
+        kw = 104.5;
+        hours = 16.5;
+        output = 215;
+      }
+
+      // M-006 idle waste spike on days 27-29 (high standby power with near-zero output)
+      if (prof.machineId === 'M-006' && dayIdx >= 27) {
+        kw = 18.4;
+        hours = 18.0;
+        output = 9;
+      }
+
+      const energyKwh = Number((kw * hours).toFixed(1));
+      const readingId = `ENG-${String(energySeq++).padStart(3, '0')}`;
+      await prisma.energyReading.create({
+        data: {
+          id: readingId,
+          timestamp: `${dayStr}T14:00:00Z`,
+          machineId: prof.machineId,
+          department: prof.department,
+          energyKwh,
+          operatingHours: hours,
+          productionOutput: output,
+          tariffInrPerKwh: tariff,
+          shift: prof.shift,
+          peakWindow: prof.peakWindow,
+          isSyntheticDemo: true,
+          source: 'SEED_DEMO_BASELINE',
+        },
+      });
+    }
   }
 
   // 16. System State

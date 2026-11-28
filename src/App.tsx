@@ -19,6 +19,7 @@ import { OrdersDelivery } from './components/modules/OrdersDelivery';
 import { WhatIfSimulator } from './components/modules/WhatIfSimulator';
 import { SupplyChainIntelligence } from './components/modules/SupplyChainIntelligence';
 import { AiQualityInspection } from './components/modules/AiQualityInspection';
+import { AiEnergyIntelligence } from './components/modules/AiEnergyIntelligence';
 import { DecisionCenter } from './components/modules/DecisionCenter';
 import { Analytics } from './components/modules/Analytics';
 import { AlertCenter } from './components/modules/AlertCenter';
@@ -106,6 +107,8 @@ function AppContent() {
         return <WhatIfSimulator />;
       case 'supply-chain':
         return <SupplyChainIntelligence />;
+      case 'energy':
+        return <AiEnergyIntelligence />;
       case 'decision-center':
         return <DecisionCenter />;
       case 'analytics':

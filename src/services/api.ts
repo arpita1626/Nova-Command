@@ -26,6 +26,8 @@ import {
   AiQualityDashboardData,
   AiQualityDecision,
   AiQualityRecord,
+  EnergyDashboardData,
+  EnergySimulationResult,
 } from '../types';
 
 const API_BASE_URL =
@@ -404,6 +406,57 @@ export const ApiService = {
 
   askAiQualityAssistant: (question: string) =>
     request<{ answer: string; model: string; timestamp: string }>('/api/ai-quality/assistant', {
+      method: 'POST',
+      body: JSON.stringify({ question }),
+    }),
+
+  // AI Energy Intelligence
+  getEnergyDashboard: (machineId = 'ALL') =>
+    request<EnergyDashboardData>(
+      `/api/energy/dashboard?machineId=${encodeURIComponent(machineId)}`
+    ),
+
+  uploadEnergyReadings: (rows: Record<string, unknown>[]) =>
+    request<{ importedCount: number; skippedCount: number; errors: string[] }>('/api/energy/upload', {
+      method: 'POST',
+      body: JSON.stringify({ rows }),
+    }),
+
+  updateEnergyAnomalyStatus: (
+    id: string,
+    status: 'active' | 'acknowledged' | 'resolved'
+  ) =>
+    request<{ id: string; status: string }>(`/api/energy/anomalies/${encodeURIComponent(id)}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+
+  createWorkOrderFromEnergyAnomaly: (payload: {
+    anomalyId: string;
+    machineId: string;
+    issue: string;
+    priority?: 'critical' | 'high' | 'medium';
+  }) =>
+    request<MaintenanceWorkOrder>('/api/energy/create-work-order', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  simulateEnergyWhatIf: (payload: {
+    machineId?: string;
+    operatingHoursDeltaPct?: number;
+    targetUtilizationPct?: number;
+    scheduleShiftMode?: 'current_mixed' | 'shift_offpeak' | 'balanced_load';
+    tariffInrPerKwh?: number;
+    reductionTargetPct?: number;
+  }) =>
+    request<EnergySimulationResult>('/api/energy/simulate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  askEnergyAssistant: (question: string) =>
+    request<{ answer: string; model: string; timestamp: string }>('/api/energy/assistant', {
       method: 'POST',
       body: JSON.stringify({ question }),
     }),

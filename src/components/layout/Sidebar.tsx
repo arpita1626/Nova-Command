@@ -22,6 +22,7 @@ import {
   ShieldAlert,
   Radar,
   ScanEye,
+  Zap,
 } from 'lucide-react';
 import { useManufacturingStore } from '../../services/manufacturingStore';
 import { useTheme } from '../../services/themeContext';
@@ -189,6 +190,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           icon: Radar,
           badge: lowStockCount > 0 ? `${lowStockCount} Risk` : 'AI ML',
           badgeColor: lowStockCount > 0 ? 'text-rose-700 dark:text-rose-400 font-bold' : 'text-blue-700 dark:text-cyan-400 font-bold',
+        },
+        {
+          id: 'energy',
+          label: 'AI Energy Intelligence',
+          icon: Zap,
+          badge: 'kWh / ₹',
+          badgeColor: 'text-amber-700 dark:text-amber-400 font-bold',
         },
         {
           id: 'what-if',

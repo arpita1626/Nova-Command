@@ -189,6 +189,8 @@ const models = {
   demandHistory: new InMemoryModel('demandHistory'),
   supplyChainDisruption: new InMemoryModel('supplyChainDisruption'),
   aiQualityInspection: new InMemoryModel('aiQualityInspection'),
+  energyReading: new InMemoryModel('energyReading'),
+  energyAnomaly: new InMemoryModel('energyAnomaly'),
 };
 
 function attachIncludes(modelName: string, item: ModelRecord, include: Record<string, any>): void {

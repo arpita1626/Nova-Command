@@ -18,6 +18,7 @@ import workforceRoutes from './routes/workforce.routes';
 import auditRoutes from './routes/audit.routes';
 import supplyChainRoutes from './routes/supplyChain.routes';
 import aiQualityRoutes from './routes/aiQuality.routes';
+import energyRoutes from './routes/energy.routes';
 
 export const app = express();
 
@@ -71,6 +72,7 @@ app.use('/api/workforce', workforceRoutes);
 app.use('/api/audit-logs', auditRoutes);
 app.use('/api/supply-chain', supplyChainRoutes);
 app.use('/api/ai-quality', aiQualityRoutes);
+app.use('/api/energy', energyRoutes);
 
 // 404 Handler for /api routes
 app.use('/api', (req, res) => {
