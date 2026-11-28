@@ -22,6 +22,7 @@ export const Inventory: React.FC = () => {
 
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'raw_material' | 'component' | 'spare_part'>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [showTxModal, setShowTxModal] = useState(false);
 
   // Transaction form state
@@ -37,6 +38,12 @@ export const Inventory: React.FC = () => {
       item.name.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesCat && matchesSearch;
   });
+
+  const selectedItem =
+    (selectedItemId ? inventory.find((i) => i.id === selectedItemId) : null) ||
+    filteredItems[0] ||
+    inventory[0] ||
+    null;
 
   const sp104 = inventory.find((i) => i.id === 'SP-104');
   const mat021 = inventory.find((i) => i.id === 'MAT-021');
@@ -229,13 +236,44 @@ export const Inventory: React.FC = () => {
             <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
               {filteredItems.map((item) => {
                 const isRisk = item.stockoutRisk === 'high';
+                const isSelected = selectedItem?.id === item.id;
                 return (
                   <tr
                     key={item.id}
-                    className="hover:bg-slate-50 dark:hover:bg-slate-850 transition-colors"
+                    onClick={() => setSelectedItemId(item.id)}
+                    aria-selected={isSelected}
+                    className={`cursor-pointer transition-colors ${
+                      isSelected ? '' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                    }`}
+                    style={{
+                      backgroundColor: isSelected
+                        ? isDark
+                          ? 'rgba(56, 189, 248, 0.14)'
+                          : '#EFF6FF'
+                        : undefined,
+                      boxShadow: isSelected
+                        ? isDark
+                          ? 'inset 3px 0 0 0 #38BDF8'
+                          : 'inset 3px 0 0 0 #1D4ED8'
+                        : undefined,
+                    }}
                   >
                     <td className="py-3 px-4">
-                      <div className="font-bold" style={{ color: 'var(--text-primary)' }}>{item.id}</div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold" style={{ color: 'var(--text-primary)' }}>{item.id}</span>
+                        {isSelected && (
+                          <span
+                            className="text-[10px] font-bold px-1.5 py-0.5 rounded border"
+                            style={{
+                              backgroundColor: 'var(--info-bg)',
+                              color: 'var(--info-text)',
+                              borderColor: 'var(--border)',
+                            }}
+                          >
+                            Selected
+                          </span>
+                        )}
+                      </div>
                       <div className="text-[11px] max-w-xs truncate" style={{ color: 'var(--text-secondary)' }}>{item.name}</div>
                     </td>
                     <td className="py-3 px-4 capitalize whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>
@@ -279,6 +317,88 @@ export const Inventory: React.FC = () => {
           </table>
         </div>
       </div>
+
+      {/* Selected Inventory Item Details Panel */}
+      {selectedItem && (
+        <div
+          className="rounded-xl p-4 space-y-3 border shadow-xs relative z-10"
+          style={{
+            backgroundColor: 'var(--card)',
+            borderColor: 'var(--border)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b" style={{ borderColor: 'var(--border)' }}>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <Boxes className="h-4 w-4 text-amber-500 shrink-0" />
+              <span className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+                {selectedItem.id} — {selectedItem.name}
+              </span>
+              <span
+                className="text-[10px] font-bold uppercase px-2 py-0.5 rounded border capitalize"
+                style={{
+                  backgroundColor: 'var(--surface-secondary)',
+                  borderColor: 'var(--border)',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                {selectedItem.category.replace('_', ' ')}
+              </span>
+            </div>
+
+            <span
+              className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border w-fit ${
+                selectedItem.stockoutRisk === 'high'
+                  ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border-rose-300 dark:border-rose-800'
+                  : selectedItem.stockoutRisk === 'medium'
+                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border-amber-300 dark:border-amber-800'
+                  : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800'
+              }`}
+            >
+              {selectedItem.stockoutRisk} Stockout Risk
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+            <div className="p-2.5 rounded-lg border" style={{ backgroundColor: 'var(--surface-secondary)', borderColor: 'var(--border-subtle)' }}>
+              <div className="text-[10px] uppercase font-bold" style={{ color: 'var(--text-muted)' }}>SKU</div>
+              <div className="font-mono font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>{selectedItem.id}</div>
+            </div>
+            <div className="p-2.5 rounded-lg border" style={{ backgroundColor: 'var(--surface-secondary)', borderColor: 'var(--border-subtle)' }}>
+              <div className="text-[10px] uppercase font-bold" style={{ color: 'var(--text-muted)' }}>Category</div>
+              <div className="font-semibold capitalize mt-0.5" style={{ color: 'var(--text-primary)' }}>{selectedItem.category.replace('_', ' ')}</div>
+            </div>
+            <div className="p-2.5 rounded-lg border" style={{ backgroundColor: 'var(--surface-secondary)', borderColor: 'var(--border-subtle)' }}>
+              <div className="text-[10px] uppercase font-bold" style={{ color: 'var(--text-muted)' }}>Stock Quantity</div>
+              <div className="font-mono font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>{selectedItem.onHand} {selectedItem.unit}</div>
+            </div>
+            <div className="p-2.5 rounded-lg border" style={{ backgroundColor: 'var(--surface-secondary)', borderColor: 'var(--border-subtle)' }}>
+              <div className="text-[10px] uppercase font-bold" style={{ color: 'var(--text-muted)' }}>Reserved Quantity</div>
+              <div className="font-mono font-bold mt-0.5 text-amber-600 dark:text-amber-400">{selectedItem.reserved} {selectedItem.unit}</div>
+            </div>
+            <div className="p-2.5 rounded-lg border" style={{ backgroundColor: 'var(--surface-secondary)', borderColor: 'var(--border-subtle)' }}>
+              <div className="text-[10px] uppercase font-bold" style={{ color: 'var(--text-muted)' }}>Available Quantity</div>
+              <div className="font-mono font-bold mt-0.5 text-emerald-600 dark:text-emerald-400">{selectedItem.available} {selectedItem.unit}</div>
+            </div>
+            <div className="p-2.5 rounded-lg border" style={{ backgroundColor: 'var(--surface-secondary)', borderColor: 'var(--border-subtle)' }}>
+              <div className="text-[10px] uppercase font-bold" style={{ color: 'var(--text-muted)' }}>Reorder Point</div>
+              <div className="font-mono font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>{selectedItem.reorderPoint} {selectedItem.unit}</div>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs pt-1" style={{ color: 'var(--text-secondary)' }}>
+            <p className="leading-relaxed">{selectedItem.description}</p>
+            <div className="flex flex-wrap items-center gap-3 shrink-0 text-[11px]">
+              <span>Location: <strong style={{ color: 'var(--text-primary)' }}>{selectedItem.storageLocation}</strong></span>
+              <span>Cover: <strong style={{ color: 'var(--text-primary)' }}>{selectedItem.daysOfCover}d</strong></span>
+              <span>Lead Time: <strong style={{ color: 'var(--text-primary)' }}>{selectedItem.leadTimeDays}d</strong></span>
+              {selectedItem.relatedMachineId && (
+                <span>Machine: <strong style={{ color: 'var(--text-primary)' }}>{selectedItem.relatedMachineId}</strong></span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Transaction Ledger Section */}
       <div
