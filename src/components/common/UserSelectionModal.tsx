@@ -44,9 +44,9 @@ export const UserSelectionModal: React.FC<UserSelectionModalProps> = ({ isOpen, 
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 bg-black/60 flex justify-center overflow-y-auto overscroll-contain p-4 backdrop-blur-xs">
       <div
-        className="border rounded-2xl max-w-xl w-full p-5 sm:p-6 space-y-5 shadow-2xl relative"
+        className="my-auto border rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto scroll-smooth overscroll-contain p-5 sm:p-6 space-y-5 shadow-2xl relative"
         style={{
           backgroundColor: 'var(--card)',
           borderColor: 'var(--border)',
